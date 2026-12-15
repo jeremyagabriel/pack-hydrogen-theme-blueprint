@@ -40,8 +40,8 @@ export function Banner({cms}: {cms: BannerCms}) {
               imageMobile={image.imageMobile}
               imageDesktop={image.imageDesktop}
               alt={image.alt}
-              loading="eager"
-              fetchPriority="high"
+              loading={section?.aboveTheFold ? 'eager' : 'lazy'}
+              fetchPriority={section?.aboveTheFold ? 'high' : 'auto'}
               className={clsx(
                 'media-fill',
                 image.positionMobile,
@@ -59,6 +59,7 @@ export function Banner({cms}: {cms: BannerCms}) {
                   aboveTheFold={section?.aboveTheFold}
                   posterUrl={video?.posterMobile?.url}
                   video={video?.videoMobile}
+                  viewport="mobile"
                 />
               )}
 
@@ -69,7 +70,7 @@ export function Banner({cms}: {cms: BannerCms}) {
                     url: image.imageMobile.url,
                   }}
                   className={clsx('media-fill', image.positionMobile)}
-                  loading="eager"
+                  loading={section?.aboveTheFold ? 'eager' : 'lazy'}
                   sizes="100vw"
                 />
               )}
@@ -81,6 +82,7 @@ export function Banner({cms}: {cms: BannerCms}) {
                   aboveTheFold={section?.aboveTheFold}
                   posterUrl={video?.posterDesktop?.url}
                   video={video?.videoDesktop}
+                  viewport="desktop"
                 />
               )}
 
@@ -91,7 +93,7 @@ export function Banner({cms}: {cms: BannerCms}) {
                     url: image.imageDesktop.url,
                   }}
                   className={clsx('media-fill', image.positionDesktop)}
-                  loading="eager"
+                  loading={section?.aboveTheFold ? 'eager' : 'lazy'}
                   sizes="100vw"
                 />
               )}

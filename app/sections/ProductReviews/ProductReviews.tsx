@@ -1,4 +1,3 @@
-import {useMemo} from 'react';
 import {useLoaderData} from 'react-router';
 import {useInView} from 'react-intersection-observer';
 import type {Product} from '@shopify/hydrogen/storefront-api-types';
@@ -12,15 +11,13 @@ import {Schema} from './ProductReviews.schema';
 
 export function ProductReviews({cms}: {cms: {container: ContainerSettings}}) {
   const {product} = useLoaderData<{product: Product}>();
-  const {ENV, modalProduct} = useRootLoaderData();
+  const {ENV} = useRootLoaderData();
   const {ref: inViewRef, inView} = useInView({
     rootMargin: '600px',
     triggerOnce: true,
   });
 
-  const productId = useMemo(() => {
-    return modalProduct?.id?.split('/').pop() || product?.id?.split('/').pop();
-  }, [modalProduct?.id, product?.id]);
+  const productId = product?.id?.split('/').pop();
 
   /* Example script loading, if applicable */
   // useLoadScript(

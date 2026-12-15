@@ -10,7 +10,6 @@ import {
   useParsedProductMetafields,
   useProductByHandle,
   useProductGroupingByHandle,
-  useProductModal,
 } from '~/hooks';
 import type {SelectedProduct, SelectedVariant} from '~/lib/types';
 
@@ -28,7 +27,6 @@ export const ProductItem = memo(
     enabledStarRating,
     handle: passedHandle,
     index,
-    isShoppableProductItem = false,
     onClick,
     priority,
     product: passedProduct,
@@ -72,31 +70,19 @@ export const ProductItem = memo(
       enabledColorSelector && (priority || inView) ? handle : null,
     );
 
-    const {openProductUrl} = useProductModal({
-      isShoppableProductItem,
-      product: selectedProduct,
-      selectedVariant,
-    });
-
-    const productUrl = useMemo(() => {
-      if (openProductUrl) return openProductUrl;
-      const productHandle = selectedVariant?.product?.handle;
-      if (!productHandle) return '';
+    let productUrl = '';
+    const productHandle = selectedVariant?.product?.handle;
+    if (productHandle) {
       const searchParams = new URLSearchParams();
       selectedVariant.selectedOptions.forEach(({name, value}) => {
-        if (name !== COLOR_OPTION_NAME) return;
-        searchParams.set(name, value);
+        if (name === COLOR_OPTION_NAME) searchParams.set(name, value);
       });
-      return `/products/${productHandle}${
-        searchParams ? `?${searchParams}` : ''
-      }`;
-    }, [openProductUrl, selectedVariant]);
+      productUrl = `/products/${productHandle}?${searchParams}`;
+    }
 
-    const color = useMemo(() => {
-      return selectedVariant?.selectedOptions.find(
-        (option) => option.name === COLOR_OPTION_NAME,
-      )?.value;
-    }, [selectedVariant]);
+    const color = selectedVariant?.selectedOptions.find(
+      (option) => option.name === COLOR_OPTION_NAME,
+    )?.value;
 
     const title = selectedProduct?.title;
 
@@ -123,6 +109,7 @@ export const ProductItem = memo(
           >
             <ProductItemMedia
               hasGrouping={!!grouping}
+              priority={priority}
               selectedProduct={selectedProduct}
               selectedVariant={selectedVariant}
             />
@@ -141,13 +128,24 @@ export const ProductItem = memo(
             </div>
           )}
 
-          <Link aria-label={title} to={productUrl} onClick={handleClick}>
-            <h3 className="min-h-6 text-base">{title}</h3>
-          </Link>
+          {selectedProduct ? (
+            <>
+              <Link aria-label={title} to={productUrl} onClick={handleClick}>
+                <h3 className="min-h-6 text-base">{title}</h3>
+              </Link>
 
-          {color && <p className="text-sm text-neutralMedium">{color}</p>}
+              {color && <p className="text-sm text-neutralMedium">{color}</p>}
 
-          <ProductItemPrice selectedVariant={selectedVariant} />
+              <ProductItemPrice selectedVariant={selectedVariant} />
+            </>
+          ) : (
+            /* Loading skeleton bars for the title / variant / price rows */
+            <div className="flex w-full animate-pulse flex-col items-start gap-1.5">
+              <div className="h-5 w-full max-w-[240px] bg-neutralLightest" />
+              <div className="h-4 w-20 bg-neutralLightest" />
+              <div className="h-4 w-10 bg-neutralLightest" />
+            </div>
+          )}
 
           {enabledColorSelector && (
             <ColorVariantSelector

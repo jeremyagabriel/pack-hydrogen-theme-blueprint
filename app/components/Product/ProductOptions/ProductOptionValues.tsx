@@ -1,4 +1,4 @@
-import {memo, useEffect, useMemo, useState} from 'react';
+import {memo, useEffect, useState} from 'react';
 import {useLocation} from 'react-router';
 
 import type {OptionWithGroups} from '~/lib/types';
@@ -9,7 +9,6 @@ import type {ProductOptionValuesProps} from './ProductOptions.types';
 
 export const ProductOptionValues = memo(
   ({
-    isModalProduct,
     onSelect,
     option: initialOption,
     product,
@@ -31,13 +30,11 @@ export const ProductOptionValues = memo(
       setOptimisticSelectedSubgroupIndex,
     ] = useState<number>(0);
 
-    const option = useMemo((): OptionWithGroups | undefined => {
-      return product.grouping
-        ? product.grouping.options?.find(
-            (option) => option.name === initialOption.name,
-          )
-        : initialOption;
-    }, [product]);
+    const option: OptionWithGroups | undefined = product.grouping
+      ? product.grouping.options?.find(
+          (option) => option.name === initialOption.name,
+        )
+      : initialOption;
 
     useEffect(() => {
       // reset optimisticSelectedIndex and optimisticSelectedSubgroupIndex after navigation
@@ -77,7 +74,6 @@ export const ProductOptionValues = memo(
                         <li key={optionValue.name}>
                           <ProductOptionValue
                             index={optionValueIndex}
-                            isModalProduct={isModalProduct}
                             name={name}
                             onSelect={onSelect}
                             optimisticSelectedIndex={optimisticSelectedIndex}
@@ -121,7 +117,6 @@ export const ProductOptionValues = memo(
                   <li key={optionValue.name}>
                     <ProductOptionValue
                       index={index}
-                      isModalProduct={isModalProduct}
                       name={name}
                       optimisticSelectedIndex={optimisticSelectedIndex}
                       product={product}

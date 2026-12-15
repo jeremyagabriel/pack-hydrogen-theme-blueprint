@@ -1,6 +1,7 @@
 import {Analytics} from '@shopify/hydrogen';
 
 import {Link} from '~/components/Link';
+import {PREDICTIVE_SEARCH_LIST} from '~/components/Analytics/constants';
 import {useSettings} from '~/hooks';
 
 import {SearchItem} from './SearchItem';
@@ -26,7 +27,7 @@ export function SearchResults({
             {productResults.slice(0, 10).map((item, index) => {
               return (
                 <li
-                  key={index}
+                  key={item.id}
                   className="border-b border-b-border p-4 last:border-none"
                 >
                   <SearchItem
@@ -47,10 +48,14 @@ export function SearchResults({
           <h3 className="text-h5 mb-3">Collections</h3>
 
           <ul className="flex flex-col items-start gap-3">
-            {collectionResults.map(({handle, title}, index) => {
+            {collectionResults.map(({handle, title}) => {
               return (
-                <li key={index}>
-                  <Link aria-label={title} href={`/collections/${handle}`}>
+                <li key={handle}>
+                  <Link
+                    aria-label={title}
+                    href={`/collections/${handle}`}
+                    onClick={closeSearch}
+                  >
                     <p className="text-underline">{title}</p>
                   </Link>
                 </li>
@@ -60,12 +65,17 @@ export function SearchResults({
         </div>
       )}
 
+      {/* The drawer and the /search route are two distinct signals: "a shopper
+      searched" versus "a shopper opened full results". They're tagged with
+      different `list` values so downstream can count them separately instead of
+      summing them as one metric. */}
       {searchTerm && !!productResults?.length && (
         <Analytics.SearchView
           data={{
             searchTerm,
             searchResults: productResults,
           }}
+          customData={{list: PREDICTIVE_SEARCH_LIST}}
         />
       )}
     </div>

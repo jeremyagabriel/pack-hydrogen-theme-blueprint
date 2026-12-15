@@ -19,7 +19,6 @@ export interface ProductItemProps {
   enabledStarRating?: boolean;
   handle?: string;
   index: number;
-  isShoppableProductItem?: boolean;
   onClick?: () => void;
   priority?: boolean;
   product?: Product | null;
@@ -54,6 +53,7 @@ export interface QuickShopOptionProps {
 
 export interface ProductItemMediaProps {
   hasGrouping: boolean;
+  priority?: boolean;
   selectedProduct: SelectedProduct;
   selectedVariant: SelectedVariant;
 }

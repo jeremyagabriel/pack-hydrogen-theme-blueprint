@@ -1,8 +1,6 @@
-import {useMemo} from 'react';
 import {useLocation} from 'react-router';
 
 import {Link} from '~/components/Link';
-import {useProductModal} from '~/hooks';
 
 import {InnerColorOptionValue} from './InnerColorOptionValue';
 import {InnerOptionValue} from './InnerOptionValue';
@@ -17,7 +15,6 @@ export function ProductOptionValueLink({
   isAvailable,
   isColor,
   isDisabled,
-  isModalProduct,
   isSelected,
   onSelect,
   optimisticSelectedIndex,
@@ -37,23 +34,7 @@ export function ProductOptionValueLink({
   const isVisiblySelected =
     isOptimisticSelected || (isSelected && optimisticSelectedIndex === -1);
 
-  return isModalProduct ? (
-    <ProductOptionValueModalLink
-      index={index}
-      isAvailable={isAvailable}
-      isColor={isColor}
-      isDisabled={isDisabled}
-      isSelected={isSelected}
-      isVisiblySelected={isVisiblySelected}
-      optionName={optionName}
-      optionValue={optionValue}
-      selectedVariantFromOptions={selectedVariantFromOptions}
-      setOptimisticSelectedIndex={setOptimisticSelectedIndex}
-      setOptimisticSelectedSubgroupIndex={setOptimisticSelectedSubgroupIndex}
-      subgroupIndex={subgroupIndex}
-      swatch={swatch}
-    />
-  ) : (
+  return (
     <ProductOptionValuePdpLink
       index={index}
       isAvailable={isAvailable}
@@ -91,16 +72,16 @@ function ProductOptionValuePdpLink({
 }: ProductOptionValueLinkIntermediaryProps) {
   const {search} = useLocation();
 
-  const url = useMemo(() => {
-    if (!selectedVariantFromOptions) return null;
+  let url: string | null = null;
+  if (selectedVariantFromOptions) {
     const params = new URLSearchParams(search);
     selectedVariantFromOptions.selectedOptions.forEach(
       ({name: optionName, value}) => {
         params.set(optionName, value);
       },
     );
-    return `/products/${selectedVariantFromOptions.product.handle}?${params}`;
-  }, [search, selectedVariantFromOptions]);
+    url = `/products/${selectedVariantFromOptions.product.handle}?${params}`;
+  }
 
   return (
     <ProductOptionValueLinkComponent
@@ -119,45 +100,6 @@ function ProductOptionValuePdpLink({
       subgroupIndex={subgroupIndex}
       swatch={swatch}
       url={url}
-    />
-  );
-}
-
-function ProductOptionValueModalLink({
-  index,
-  isAvailable,
-  isColor,
-  isDisabled,
-  isSelected,
-  isVisiblySelected,
-  optionName,
-  optionValue,
-  selectedVariantFromOptions,
-  setOptimisticSelectedIndex,
-  setOptimisticSelectedSubgroupIndex,
-  subgroupIndex,
-  swatch,
-}: ProductOptionValueLinkIntermediaryProps) {
-  const {openProductUrl} = useProductModal({
-    selectedVariant: selectedVariantFromOptions,
-  });
-
-  return (
-    <ProductOptionValueLinkComponent
-      index={index}
-      isAvailable={isAvailable}
-      isColor={isColor}
-      isDisabled={isDisabled}
-      isSelected={isSelected}
-      isVisiblySelected={isVisiblySelected}
-      optionName={optionName}
-      optionValue={optionValue}
-      selectedVariantFromOptions={selectedVariantFromOptions}
-      setOptimisticSelectedIndex={setOptimisticSelectedIndex}
-      setOptimisticSelectedSubgroupIndex={setOptimisticSelectedSubgroupIndex}
-      subgroupIndex={subgroupIndex}
-      swatch={swatch}
-      url={openProductUrl}
     />
   );
 }

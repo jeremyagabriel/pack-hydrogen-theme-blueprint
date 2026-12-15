@@ -2,6 +2,8 @@ import {forwardRef, useMemo} from 'react';
 import clsx from 'clsx';
 import sanitizeHtml from 'sanitize-html';
 
+import {isEmptyRichText} from '~/lib/utils';
+
 interface RichTextProps {
   className?: string;
   children: string | null | undefined;
@@ -16,9 +18,26 @@ export const RichText = forwardRef(
     // Docs: https://www.npmjs.com/package/sanitize-html
     const sanitizedHtml = useMemo(() => {
       return typeof children === 'string'
-        ? sanitizeHtml(children, {allowedAttributes: false})
+        ? sanitizeHtml(children, {
+            allowedTags: sanitizeHtml.defaults.allowedTags.concat([
+              'img',
+              'span',
+            ]),
+            allowedAttributes: {
+              ...sanitizeHtml.defaults.allowedAttributes,
+              '*': ['style'],
+            },
+            allowedStyles: {
+              '*': {
+                color: [/.*/],
+                'background-color': [/.*/],
+              },
+            },
+          })
         : '';
     }, [children]);
+
+    if (isEmptyRichText(sanitizedHtml)) return null;
 
     return (
       <div

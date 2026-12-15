@@ -1,4 +1,3 @@
-import {useMemo} from 'react';
 import clsx from 'clsx';
 
 const baseWidth = 32;
@@ -28,8 +27,8 @@ export function Spinner({
   color = 'currentColor',
   width = baseWidth,
 }: SpinnerProps) {
-  const formattedWidth = useMemo(() => formatWidth(width), [width]);
-  const borderWidth = useMemo(() => getBorderWidth(width), [width]);
+  const formattedWidth = formatWidth(width);
+  const borderWidth = getBorderWidth(width);
 
   return (
     <div
@@ -37,7 +36,7 @@ export function Spinner({
       className={clsx('relative', className)}
     >
       <div
-        className="inline-block size-full animate-spin-fast rounded-full border-solid border-current border-x-transparent border-t-transparent align-[-0.125em]"
+        className="block size-full animate-spin-fast rounded-full border-solid border-current border-x-transparent border-t-transparent"
         style={{borderWidth}}
         role="status"
       >
@@ -46,7 +45,7 @@ export function Spinner({
         </span>
       </div>
       <div
-        className="absolute inset-0 z-0 inline-block size-full rounded-full border-solid border-current opacity-[25%]"
+        className="absolute inset-0 z-0 size-full rounded-full border-solid border-current opacity-[25%]"
         style={{borderWidth}}
       />
     </div>

@@ -1,5 +1,7 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import type {Customer} from '@shopify/hydrogen/customer-account-api-types';
+
+import {getCspNonce} from '~/lib/utils';
 
 import {AnalyticsEvent} from '../constants';
 
@@ -29,6 +31,14 @@ export function TikTokPixelEvents({
 
   const [scriptLoaded, setScriptLoaded] = useState(false);
 
+  // Keep the latest customer in a ref so the subscribe-once effect below reads
+  // current customer data without re-subscribing on every login/logout (which
+  // would stack duplicate handlers — Hydrogen's subscribe has no unsubscribe).
+  const customerRef = useRef(customer);
+  useEffect(() => {
+    customerRef.current = customer;
+  }, [customer]);
+
   /* Inject TikTok Pixel script and set state when successful */
   useEffect(() => {
     if (!tiktokPixelId) {
@@ -37,10 +47,12 @@ export function TikTokPixelEvents({
       );
     }
     const scriptId = 'tiktok-pixel-script';
+    const nonce = getCspNonce();
     if (!SCRIPTS_LOADED[scriptId]) {
       const script = document.createElement('script');
       script.id = scriptId;
       script.type = 'text/javascript';
+      if (nonce) script.nonce = nonce;
       script.innerHTML = `
         !function (w, d, t) { w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];
           ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],
@@ -70,14 +82,24 @@ export function TikTokPixelEvents({
     /* register analytics events only until script is ready */
     if (!scriptLoaded) return;
     subscribe(AnalyticsEvent.PRODUCT_VIEWED, (data: Data) => {
-      viewProductEvent({...data, tiktokPixelId, customer, debug});
+      viewProductEvent({
+        ...data,
+        tiktokPixelId,
+        customer: customerRef.current,
+        debug,
+      });
     });
     subscribe(AnalyticsEvent.PRODUCT_ADD_TO_CART, (data: Data) => {
-      addToCartEvent({...data, tiktokPixelId, customer, debug});
+      addToCartEvent({
+        ...data,
+        tiktokPixelId,
+        customer: customerRef.current,
+        debug,
+      });
     });
     ready();
     if (debug) console.log(`${ANALYTICS_NAME}: 🔄 subscriptions are ready.`);
-  }, [tiktokPixelId, scriptLoaded, customer?.id, debug]);
+  }, [tiktokPixelId, scriptLoaded]);
 
   return null;
 }

@@ -1,6 +1,6 @@
-import {useMemo} from 'react';
 import {Links, Meta, Scripts, ScrollRestoration} from 'react-router';
 import {PreviewProvider} from '@pack/react';
+import {useNonce} from '@shopify/hydrogen';
 import type {ReactNode} from 'react';
 
 import {ContextsProvider} from '~/contexts';
@@ -17,6 +17,7 @@ interface DocumentProps {
 }
 
 export function Document({children, title}: DocumentProps) {
+  const nonce = useNonce();
   const {
     customizerMeta,
     ENV,
@@ -30,18 +31,18 @@ export function Document({children, title}: DocumentProps) {
   const keywords =
     siteSettings?.data?.siteSettings?.seo?.keywords?.join(', ') ?? '';
 
-  const canonicalUrl = useMemo(() => {
-    if (!url) return undefined;
+  let canonicalUrl: string | undefined;
+  if (url) {
     try {
       const primaryUrl = new URL(ENV.PRIMARY_DOMAIN);
       const routeUrl = new URL(url);
-      return `${primaryUrl.origin}${
+      canonicalUrl = `${primaryUrl.origin}${
         routeUrl.pathname === '/' ? '' : routeUrl.pathname
       }`;
     } catch (error) {
-      return undefined;
+      canonicalUrl = undefined;
     }
-  }, [url]);
+  }
 
   return (
     <html lang={locale.language.toLowerCase()}>
@@ -59,7 +60,10 @@ export function Document({children, title}: DocumentProps) {
         <link rel="canonical" href={canonicalUrl} />
         <Favicon />
         <Meta />
-        <Links />
+        {/* Without a nonce prop, Links adds the CSP nonce to every <link> on
+        the server but not on the client, which fails hydration. Stylesheets
+        are allowed by origin, so they don't need it */}
+        <Links nonce="" />
         <PlaybookSDK ENV={ENV} hasPlaybookParams={hasPlaybookParams} />
       </head>
 
@@ -77,12 +81,13 @@ export function Document({children, title}: DocumentProps) {
         </ContextsProvider>
         <RootScripts />
         <ScrollRestoration
+          nonce={nonce}
           getKey={(location) => {
             const isPdp = location.pathname.startsWith('/products/');
             return isPdp ? location.key : location.pathname;
           }}
         />
-        <Scripts />
+        <Scripts nonce={nonce} />
       </body>
     </html>
   );

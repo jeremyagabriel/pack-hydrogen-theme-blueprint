@@ -30,15 +30,14 @@ export const CollectionGrid = memo(
       return products;
     }, [JSON.stringify(products.pageInfo)]);
 
-    const promoTilesByPosition = useMemo(() => {
-      return promoTiles?.reduce(
-        (acc, tile) => {
-          acc[tile.position] = tile;
-          return acc;
-        },
-        {} as Record<number, (typeof promoTiles)[0]>,
-      );
-    }, [promoTiles]);
+    // Multiple tiles can share a position; they render in settings order
+    const promoTilesByPosition = promoTiles?.reduce(
+      (acc, tile) => {
+        acc[tile.position] = [...(acc[tile.position] || []), tile];
+        return acc;
+      },
+      {} as Record<number, (typeof promoTiles)[0][]>,
+    );
 
     return (
       <Pagination connection={connection}>
@@ -72,14 +71,14 @@ export const CollectionGrid = memo(
                 )}
               >
                 {productNodes.map((product, index) => {
-                  const promoTile = promoTilesByPosition?.[index + 1];
+                  const positionPromoTiles = promoTilesByPosition?.[index + 1];
                   return (
                     <Fragment key={product.id}>
-                      {promoTile && (
-                        <li>
+                      {positionPromoTiles?.map((promoTile, tileIndex) => (
+                        <li key={tileIndex}>
                           <CollectionPromoTile tile={promoTile} />
                         </li>
-                      )}
+                      ))}
                       <li>
                         <ProductItem
                           enabledColorNameOnHover={
